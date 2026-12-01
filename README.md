@@ -7,8 +7,16 @@
 - 单个 exe，无需安装，常驻托盘
 - 像素级精确：Per-Monitor DPI V2，多显示器（负坐标）虚拟桌面完整支持
 
+## 下载
+
+- 最新版本：[Releases](https://github.com/flairamos/slideshoot/releases/latest)
+- 直接下载：[SlideShoot.exe](https://github.com/flairamos/slideshoot/releases/latest/download/SlideShoot.exe)
+
+> 未签名的 exe，首次运行 SmartScreen 可能提示，选「更多信息 → 仍要运行」。
+
 **目录**
 
+- [下载](#下载)
 - [功能](#功能)
 - [使用教程](#使用教程)
   - [启动](#0-启动) · [截图](#1-截图) · [贴图](#2-贴图) · [滚动截图](#3-滚动截图长截图) · [GIF 录制](#4-gif-录制) · [常见问题](#5-常见问题)
