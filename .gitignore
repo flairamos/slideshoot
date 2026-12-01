@@ -1,0 +1,6 @@
+SlideShoot.exe
+*.exe
+*.syso
+*.test
+*~
+dist/
