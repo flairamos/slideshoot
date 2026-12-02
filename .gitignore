@@ -1,6 +1,7 @@
 SlideShoot.exe
 *.exe
 *.syso
+!rsrc.syso
 *.test
 *~
 dist/

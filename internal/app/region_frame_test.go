@@ -16,7 +16,7 @@ const diagClass = "SlideShoot.DiagTarget"
 // newBrightWindow paints bright stripes so any opaque overlay is obvious.
 func newBrightWindow(x, y, w, h int) uintptr {
 	ensureClass(diagClass, win.LoadCursor(win.IDC_ARROW), 0)
-	return makeWindow(diagClass, 0, win.WS_POPUP|win.WS_VISIBLE, int32(x), int32(y), int32(w), int32(h),
+	return makeWindow(diagClass, win.WS_EX_TOPMOST, win.WS_POPUP|win.WS_VISIBLE, int32(x), int32(y), int32(w), int32(h),
 		func(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 			switch msg {
 			case win.WM_PAINT:

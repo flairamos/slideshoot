@@ -39,7 +39,8 @@ func newScrollTarget(x, y, w, h int) *scrollTarget {
 		}
 	}
 	ensureClass(scrollTargetClass, win.LoadCursor(win.IDC_ARROW), 0)
-	t.hwnd = makeWindow(scrollTargetClass, 0, win.WS_POPUP|win.WS_VISIBLE,
+	// TOPMOST keeps the test independent of whatever else is on the desktop.
+	t.hwnd = makeWindow(scrollTargetClass, win.WS_EX_TOPMOST, win.WS_POPUP|win.WS_VISIBLE,
 		int32(x), int32(y), int32(w), int32(h), t.proc)
 	return t
 }

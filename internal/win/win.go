@@ -1004,6 +1004,17 @@ func SetWindowText(hwnd uintptr, s string) {
 	pSetWindowTextW.Call(hwnd, uintptr(unsafe.Pointer(UTF16(s))))
 }
 
+// SetWindowIcon assigns the small (0) and big (1) icons shown in the title bar
+// and Alt+Tab / task switcher.
+func SetWindowIcon(hwnd, big, small uintptr) {
+	if small != 0 {
+		SendMessage(hwnd, WM_SETICON, 0, small)
+	}
+	if big != 0 {
+		SendMessage(hwnd, WM_SETICON, 1, big)
+	}
+}
+
 func ShowCursor(b bool) int32 {
 	r, _, _ := pShowCursor.Call(boolArg(b))
 	return int32(r)

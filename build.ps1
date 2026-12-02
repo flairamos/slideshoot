@@ -13,6 +13,21 @@ $ErrorActionPreference = "Continue"
 go vet ./... 2>&1 | Out-Null
 $ErrorActionPreference = $prev
 
+# Windows resources: application icon + DPI/manifest. rsrc is optional; the
+# generated rsrc.syso is committed so a plain `go build` also gets the icon.
+$rsrc = (Get-Command rsrc -ErrorAction SilentlyContinue).Source
+if (-not $rsrc) {
+    $candidate = Join-Path (go env GOPATH) "bin\rsrc.exe"
+    if (Test-Path $candidate) { $rsrc = $candidate }
+}
+if ($rsrc) {
+    Write-Host "==> rsrc (icon + manifest)" -ForegroundColor Cyan
+    & $rsrc -ico assets\logo.ico -manifest assets\SlideShoot.manifest -o rsrc.syso
+    if ($LASTEXITCODE -ne 0) { throw "rsrc failed" }
+} elseif (-not (Test-Path rsrc.syso)) {
+    Write-Host "==> rsrc not found and rsrc.syso missing: the exe will have no icon" -ForegroundColor Yellow
+}
+
 Write-Host "==> go build" -ForegroundColor Cyan
 go build -trimpath -ldflags "-s -w -H=windowsgui" -o SlideShoot.exe .
 if ($LASTEXITCODE -ne 0) { throw "build failed" }

@@ -131,6 +131,7 @@ func (p *previewWindow) init(hint image.Point) (_ *previewWindow, err error) {
 	if p.hwnd == 0 {
 		return nil, errCreateWindow
 	}
+	win.SetWindowIcon(p.hwnd, appIconBig, appIconSmall)
 
 	p.disp, err = win.NewCanvas(p.dw, p.dh)
 	if err != nil {

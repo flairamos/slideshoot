@@ -1,5 +1,9 @@
 # SlideShoot
 
+<p align="center">
+  <img src="assets/logo.png" width="112" alt="SlideShoot logo">
+</p>
+
 一个用 **纯 Go + Win32 API** 实现的 Windows 截图工具，功能对标 [Snipaste](https://www.snipaste.com/)，
 并额外提供 **滚动截图（长截图）** 和 **GIF 录屏**。
 
@@ -327,6 +331,12 @@ go build -trimpath -ldflags "-s -w -H=windowsgui" -o SlideShoot.exe .
 
 ```
 main.go                    入口（--selftest / --uitest / --help）
+rsrc.syso                  图标 + 清单（由 assets/logo.ico 生成）
+assets/                    美术资源（可被 go:embed 引用）
+  logo.png / logo-*.png    多尺寸 logo
+  logo.ico                 Windows 图标（16~256 九种尺寸）
+  SlideShoot.manifest      应用清单：PerMonitorV2、asInvoker、longPathAware
+tools/logogen/             logo 生成器（SDF 矢量渲染，无第三方依赖）
 internal/win/              Win32 绑定（零依赖）
   win.go                   常量、结构体、user32/kernel32/shell32 封装
   draw.go                  Canvas（32bpp DIB + 内存 DC）、字体、像素操作
@@ -380,6 +390,9 @@ internal/app/              应用逻辑（全部 UI 在锁定到单一线程的�
   从 100% 屏幕拖到 200% 屏幕也不会被系统边框挤掉图像或按钮。
 - **录制边框**：边框窗口用 `WDA_EXCLUDEFROMCAPTURE` 从截屏中排除，
   所以可以安全地画在选区内侧——贴边不缺、成品无污染。
+- **Logo**：`tools/logogen` 用有符号距离场（SDF）把同一套几何图形光栅化到各个尺寸，
+  带解析抗锯齿；小尺寸（≤20px）自动去掉中心点、加粗括号，保证 16px 下仍可辨认。
+  改图形只需改那个文件再 `go run ./tools/logogen`，然后重新生成 `rsrc.syso`。
 
 ## 已知限制
 

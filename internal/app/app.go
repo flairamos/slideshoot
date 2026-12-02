@@ -290,9 +290,7 @@ func (a *App) shutdown() {
 	win.UnregisterHotKey(a.hwnd, hkPin)
 	win.UnregisterHotKey(a.hwnd, hkScroll)
 	win.UnregisterHotKey(a.hwnd, hkGif)
-	if a.icon != 0 {
-		win.DestroyIcon(a.icon)
-	}
+	destroyAppIcons()
 	saveConfig(a.cfg)
 }
 
@@ -385,7 +383,8 @@ var keyCodes = func() map[string]uint32 {
 // ---- tray ------------------------------------------------------------------
 
 func (a *App) setupTray() {
-	a.icon = win.IconFromRGBA(trayIcon(32))
+	initAppIcons()
+	a.icon = appIconBig
 	if a.icon == 0 {
 		return
 	}
@@ -676,83 +675,6 @@ func (a *App) removePreview(p *previewWindow) {
 // ---- helpers ---------------------------------------------------------------
 
 func virtScreen() image.Rectangle { return capture.VirtualScreen() }
-
-// ---- tray icon artwork -----------------------------------------------------
-
-func trayIcon(size int) *image.RGBA {
-	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	s := float64(size) / 32.0
-	set := func(x, y int, r, g, b, a uint8) {
-		if x < 0 || y < 0 || x >= size || y >= size {
-			return
-		}
-		i := img.PixOffset(x, y)
-		img.Pix[i] = r
-		img.Pix[i+1] = g
-		img.Pix[i+2] = b
-		img.Pix[i+3] = a
-	}
-	// rounded square background
-	rad := 7.0 * s
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
-			fx, fy := float64(x)+0.5, float64(y)+0.5
-			in := true
-			if fx < rad && fy < rad {
-				in = (fx-rad)*(fx-rad)+(fy-rad)*(fy-rad) <= rad*rad
-			} else if fx > float64(size)-rad && fy < rad {
-				dx := fx - (float64(size) - rad)
-				in = dx*dx+(fy-rad)*(fy-rad) <= rad*rad
-			} else if fx < rad && fy > float64(size)-rad {
-				dy := fy - (float64(size) - rad)
-				in = (fx-rad)*(fx-rad)+dy*dy <= rad*rad
-			} else if fx > float64(size)-rad && fy > float64(size)-rad {
-				dx := fx - (float64(size) - rad)
-				dy := fy - (float64(size) - rad)
-				in = dx*dx+dy*dy <= rad*rad
-			}
-			if in {
-				set(x, y, 0x00, 0x78, 0xD4, 255)
-			}
-		}
-	}
-	// white crop corners
-	drawLine := func(x0, y0, x1, y1 int, w int) {
-		steps := max(abs(x1-x0), abs(y1-y0))
-		for i := 0; i <= steps; i++ {
-			t := float64(i) / float64(max(steps, 1))
-			x := int(float64(x0) + (float64(x1)-float64(x0))*t)
-			y := int(float64(y0) + (float64(y1)-float64(y0))*t)
-			for dy := 0; dy < w; dy++ {
-				for dx := 0; dx < w; dx++ {
-					set(x+dx, y+dy, 255, 255, 255, 255)
-				}
-			}
-		}
-	}
-	inset := int(7 * s)
-	w := max(1, int(2*s))
-	end := size - inset - w
-	arm := int(5 * s)
-	drawLine(inset, inset, inset+arm, inset, w)
-	drawLine(inset, inset, inset, inset+arm, w)
-	drawLine(end, inset, end-arm, inset, w)
-	drawLine(end, inset, end, inset+arm, w)
-	drawLine(inset, end, inset+arm, end, w)
-	drawLine(inset, end, inset, end-arm, w)
-	drawLine(end, end, end-arm, end, w)
-	drawLine(end, end, end, end-arm, w)
-	// inner dot
-	if size >= 24 {
-		cx, cy := size/2, size/2
-		for dy := -1; dy <= 1; dy++ {
-			for dx := -1; dx <= 1; dx++ {
-				set(cx+dx, cy+dy, 255, 255, 255, 255)
-			}
-		}
-	}
-	return img
-}
 
 func abs(v int) int {
 	if v < 0 {
